@@ -20,26 +20,6 @@
     }
   }
 
-  // Главная: бросок к20
-  const die = document.getElementById('die');
-  if (die) {
-    const svg = die.querySelector('svg'), t = die.querySelector('text'), said = document.getElementById('dieSaid');
-    const roll = () => 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 20;
-    let busy = false;
-    die.addEventListener('click', () => {
-      if (busy) return;
-      const n = roll(), done = () => {
-        busy = false; t.textContent = n; svg.classList.toggle('crit', n === 20); svg.classList.toggle('fail', n === 1);
-        said.textContent = n === 20 ? 'Двадцатка!' : n === 1 ? 'Единица…' : 'Выпало ' + n;
-        if (n === 20) burst(die);
-      };
-      if (calm.matches) return done();
-      busy = true; svg.classList.remove('crit', 'fail');
-      const iv = setInterval(() => { t.textContent = roll(); }, 70);
-      play(svg, [{ transform: 'none' }, { transform: 'translateY(-34%) rotate(300deg) scale(.86)', offset: .4 }, { transform: 'translateY(5%) rotate(690deg) scale(1.04,.96)', offset: .8 }, { transform: 'rotate(720deg)' }], { duration: 900, easing: 'ease-out' });
-      setTimeout(() => { clearInterval(iv); done(); }, 900);
-    });
-  }
   if (!app) return;
 
   // Снимок экрана перед действием: где стояли строки, сколько было хитов, что было открыто

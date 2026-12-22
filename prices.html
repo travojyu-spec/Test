@@ -3892,11 +3892,12 @@ function home(){
   document.title='Прейскурант авантюриста — цены D&D 5.5';
   var c=COINS.map(function(k){return '<div class="coin"><span class="disc '+k[3]+'">'+k[0]+'</span><span class="coin-n">'+k[1]+'</span><span class="coin-r">'+k[4]+'</span></div>'}).join('');
   var ix=SECTIONS.map(function(s){return '<a class="ix" href="#'+s.id+'"><span class="ix-i" aria-hidden="true">'+secIcon(s)+'</span><span class="ix-t">'+s.t+' <small lang="en">'+s.e+'</small></span><span class="ix-d">'+s.d+'</span></a>'}).join('');
-  app.innerHTML='<section class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a></div><h1>Сколько это стоит?</h1><p>Цены D&amp;D 5.5 от кружки эля до воскрешения.</p>'+
+  app.innerHTML='<section class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a></div><h1>Сколько это стоит?</h1>'+
   '<button class="sbig" type="button" data-search>Найти цену: эль, латы, воскрешение…</button></section>'+
+  '<nav class="index" aria-label="Разделы">'+ix+'</nav>'+
+  '<h2 class="ch2">Монеты</h2>'+
   '<div class="coins" aria-label="Монеты">'+c+'</div>'+
   '<p class="gauge">1 зм — это 5 дней работы чернорабочего, полдня работы мастера, 25 кружек эля или 2 ночи в скромной гостинице.</p>'+
-  '<nav class="index" aria-label="Разделы">'+ix+'</nav>'+
   '<p class="foot">У каждой цены есть пометка: официальная книга (правила 2024), расчёт от неё или исторический аналог. Неофициальный фанатский справочник. Dungeons &amp; Dragons — товарный знак Wizards of the Coast.</p>';
 }
 function section(sec,tabId){

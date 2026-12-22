@@ -4561,6 +4561,7 @@ function act(a,v,c,el){
   case 'sort': sortInit();V.sheet=null;V.toast='Порядок по инициативе. Раунд начинается сверху.';break;
   case 'anchor': if(T.list[0]){T.anchor=T.list[0].id;V.sheet=null;V.toast='Раунд теперь начинается с верхнего.';}break;
   case 'clear': if(!V.clr){V.clr=1;break;}T.list=[];T.rnd=1;T.anchor=null;V.clr=0;V.sheet=null;V.toast='Бой очищен.';break;
+  case 'more': (V.more=V.more||{})[v]=!V.more[v];break;
   case 'battles': case 'home': V.view='home';V.sheet=null;V.target=null;V.ren=null;window.scrollTo(0,0);break;
   case 'rename': V.sheet='rename';break;
   case 'bren': V.ren=V.ren===v?null:v;break;
@@ -4598,15 +4599,15 @@ function icon(c){if(c.kind==='m') return monImage(mon(c),'mon-avatar',false);if(
 function subOf(c){if(c.kind==='m'){const m=mon(c);return `${m.t}, ПО ${m.cr}`;}if(c.kind==='pc') return c.pc.cls||'персонаж';return 'своё существо';}
 function row(c,i){
  const pct=c.max?Math.round(100*c.hp/c.max):0,cur=i===0,down=c.hp<=0;
- const hpc=pct>50?'ok':pct>25?'mid':'low';
+ const hpc=pct>50?'ok':pct>25?'mid':'low',open=cur||!!(V.more&&V.more[c.id]);
  return `${c.id===T.anchor&&i>0?`<div class="rdiv">Раунд ${T.rnd+1}</div>`:''}<div class="row${cur?' cur':''}${down?' down':''}" data-id="${c.id}">
  <button type="button" class="hdl" aria-label="Перетащить">⋮⋮</button>
  <div class="rb">
   <div class="r1"><div class="avw">${icon(c)}<button type="button" class="ini${c.init==null?' none':''}" data-a="edit" data-v="${c.id}" aria-label="Инициатива">${c.init==null?'?':c.init}</button></div><button type="button" class="nm" data-a="card" data-v="${c.id}"><b>${esc(c.name)}</b><small>${cur?'<i class="tg now">ходит</i>':''}${down?(c.kind==='pc'?'<i class="tg bad">0 хитов</i>':'<i class="tg bad">повержен</i>'):''}${esc(subOf(c))}</small></button><span class="acb" title="Класс доспеха">${SHIELD}<b>${c.ac}</b></span><button type="button" class="ed" data-a="edit" data-v="${c.id}" aria-label="Изменить">⋯</button></div>
-  <div class="r2"><button type="button" class="pm" data-a="hp-" data-v="${c.id}" aria-label="Минус хит">−</button><button type="button" class="hpv ${hpc}" data-a="hped" data-v="${c.id}"><b>${c.hp}</b><span>/${c.max}</span>${c.tmp?`<em>+${c.tmp}</em>`:''}<i style="width:${Math.max(0,Math.min(100,pct))}%"></i></button><button type="button" class="pm" data-a="hp+" data-v="${c.id}" aria-label="Плюс хит">+</button></div>
+  <div class="r2"><button type="button" class="pm" data-a="hp-" data-v="${c.id}" aria-label="Минус хит">−</button><button type="button" class="hpv ${hpc}" data-a="hped" data-v="${c.id}"><b>${c.hp}</b><span>/${c.max}</span>${c.tmp?`<em>+${c.tmp}</em>`:''}<i style="width:${Math.max(0,Math.min(100,pct))}%"></i></button><button type="button" class="pm" data-a="hp+" data-v="${c.id}" aria-label="Плюс хит">+</button>${cur?'':`<button type="button" class="more${open?' on':''}" data-a="more" data-v="${c.id}" aria-expanded="${open}" aria-label="Спасброски и атаки"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>`}</div>
   ${V.hpEd===c.id?`<div class="hped"><input id="amt-${c.id}" type="number" inputmode="numeric" min="0" placeholder="Сколько" aria-label="Количество хитов"><button type="button" class="btn bad" data-a="dmg" data-v="${c.id}">Урон</button><button type="button" class="btn" data-a="heal" data-v="${c.id}">Лечение</button><button type="button" class="btn ghost" data-a="tmp" data-v="${c.id}">Врем.</button></div>`:''}
-  <div class="r3">${ABK.map(a=>`<button type="button" class="sv${isProf(c,a)?' p':''}" data-a="save" data-v="${c.id}" data-c="${a}">${ABR[a]} <b>${sg(saveOf(c,a))}</b></button>`).join('')}</div>
-  ${quick(c)?`<div class="r4">${quick(c)}</div>`:''}
+  ${open?`<div class="r3">${ABK.map(a=>`<button type="button" class="sv${isProf(c,a)?' p':''}" data-a="save" data-v="${c.id}" data-c="${a}">${ABR[a]} <b>${sg(saveOf(c,a))}</b></button>`).join('')}</div>`:''}
+  ${open&&quick(c)?`<div class="r4">${quick(c)}</div>`:''}
   ${c.conds.length?`<div class="r5">${c.conds.map(k=>`<button type="button" class="cd" data-a="cond" data-v="${c.id}" data-c="${esc(k)}">${esc(k)} ×</button>`).join('')}</div>`:''}
  </div></div>`;
 }
@@ -4687,7 +4688,7 @@ function sheet(){
 function avSmall(c){if(c.kind==='m'&&mon(c)) return monImage(mon(c),'avs-i',false);if(c.kind==='pc'&&c.pc&&c.pc.img) return `<img class="avs-i" src="${c.pc.img}" alt="">`;return `<span class="avs-i emo" aria-hidden="true">${c.kind==='pc'?'<svg class="ei"><use href="#i-pc"/></svg>':'<svg class="ei"><use href="#i-any"/></svg>'}</span>`;}
 function avRow(list){return list.length?`<span class="avs">${list.slice(0,7).map(avSmall).join('')}${list.length>7?`<i>+${list.length-7}</i>`:''}</span>`:'';}
 function home(){
- const cur=T;let s=`<main class="main home"><div class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a><button type="button" class="btn sm" data-a="pnew">+ Заготовка</button></div><h1>Трекер боя</h1><p>Инициатива, хиты и состояния на одном экране.</p></div>`;
+ const cur=T;let s=`<main class="main home"><div class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a></div><h1>Трекер боя</h1><p>Инициатива и хиты на одном экране.</p></div>`;
  if(cur&&cur.list.length) s+=`<button type="button" class="cont" data-a="bopen" data-v="${cur.id}"><span class="cl">Продолжить</span><b>${esc(cur.name)}</b><span class="cs">Раунд ${cur.rnd}; ходит ${esc(cur.list[0].name)}; участников ${cur.list.length}</span>${avRow(cur.list)}<span class="arr" aria-hidden="true">›</span></button>`;
  s+=`<div class="cols"><div><h2>Бои</h2>`;
  const bs=DB.battles.filter(b=>b.list.length||b.id===cur.id);
