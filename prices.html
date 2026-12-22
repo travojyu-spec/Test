@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-ui="prices">
 <head>
 <meta charset="utf-8">
 <script src="cloud.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#21443a">
+<meta name="theme-color" content="#f6b22f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3d2e0c" media="(prefers-color-scheme: dark)">
 <title>Прейскурант авантюриста — цены D&amp;D 5.5</title>
 <style>
 :root{
@@ -264,8 +265,10 @@ body.handout .pr{font-size:16.5px}
   #toast{transition:none}
 }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-gen" viewBox="0 0 48 48"><path fill="#9a5a2b" d="M8 24H40V44H8z"/><path fill="#3d2710" d="M13 28H24V44H13z"/><path fill="#f2ab2c" d="M28 28H37V37H28z"/><path fill="#cf2f49" d="M8 8H16L14 24Q9 28 4 24zM24 8H32L34 24Q29 28 24 24z"/><path fill="#fff3cf" d="M16 8H24V24Q19 28 14 24zM32 8H40L44 24Q39 28 34 24z"/></symbol><symbol id="i-tavern" viewBox="0 0 48 48"><path fill="#9a5a2b" d="M34 18h5q5 0 5 5v8q0 6-6 6h-4v-4h3q3 0 3-3v-6q0-2-2-2h-4z"/><path fill="#f2ab2c" d="M9 14H35V44H9z"/><path fill="#d98a12" d="M27 14H35V44H27z"/><path fill="#9a5a2b" d="M7 41H37V46H7zM9 28H35V32H9z"/><path fill="#fff3cf" d="M7 17Q2 8 12 7 16 0 23 5 31 1 34 8 41 10 37 17 34 21 31 17 28 24 24 18 20 21 17 17 12 23 7 17z"/></symbol><symbol id="i-drinks" viewBox="0 0 48 48"><path fill="#17877f" d="M10 4h8v11q6 4 6 11v18H4V26q0-7 6-11z"/><path fill="#0f665f" d="M18 4v11q6 4 6 11v18h-7V4z"/><path fill="#fff3cf" d="M4 28H24V38H4z"/><path fill="#9a5a2b" d="M10 1h8v5h-8z"/><path fill="#fff3cf" d="M29 14H45Q46 30 37 31T29 14z"/><path fill="#cf2f49" d="M29 21H45Q44 30 37 31T29 21z"/><path fill="#c3d0d4" d="M35.500 31h3v11h5v3H30.500v-3h5z"/></symbol><symbol id="i-weapons" viewBox="0 0 48 48"><path fill="#c3d0d4" d="M5 3l7 2 24 26-5 5L6 11z"/><path fill="#93a6ad" d="M5 3 36 31l-2.500 2.500z"/><path fill="#f2ab2c" d="M39 26l3 3-12 12-3-3z"/><path fill="#9a5a2b" d="M37 36l8 7-3 3-8-7z"/><path fill="#c3d0d4" d="M43 3l-7 2-24 26 5 5 25-25z"/><path fill="#e6eef0" d="M43 3 12 31l2.500 2.500z"/><path fill="#f2ab2c" d="M9 26l-3 3 12 12 3-3z"/><path fill="#9a5a2b" d="M11 36l-8 7 3 3 8-7z"/></symbol><symbol id="i-armor" viewBox="0 0 48 48"><path fill="#17877f" d="M24 2l19 7v15q0 15-19 22Q5 39 5 24V9z"/><path fill="#0f665f" d="M24 2l19 7v15q0 15-19 22z"/><path fill="#f2ab2c" d="M21 9h6v11h10v6H27v13h-6V26H11v-6h10z"/></symbol><symbol id="i-clothes" viewBox="0 0 48 48"><path fill="#cf2f49" d="M16 5h16l13 9-5 10-5-3v24H13V21l-5 3-5-10z"/><path fill="#a4203a" d="M24 5h8l13 9-5 10-5-3v24H24z"/><path fill="#fff3cf" d="M16 5h16l-8 11z"/><path fill="#f2ab2c" d="M13 30H35V35H13z"/><path fill="#3d2710" d="M21 29h6v7h-6z"/></symbol><symbol id="i-gear" viewBox="0 0 48 48"><path fill="#9a5a2b" d="M16 10q0-8 8-8t8 8h-4q0-4-4-4t-4 4z"/><path fill="#17877f" d="M10 18Q10 9 24 9t14 9v26H10z"/><path fill="#0f665f" d="M24 9q14 0 14 9v26H24z"/><path fill="#9a5a2b" d="M14 28H34V42H14z"/><path fill="#f2ab2c" d="M14 28H34V33H14zM21 31h6v6h-6z"/><path fill="#9a5a2b" d="M4 26h6v14H4zM38 26h6v14h-6z"/></symbol><symbol id="i-items" viewBox="0 0 48 48"><path fill="#f2ab2c" fill-rule="evenodd" d="M24 17a14.500 14.500 0 1 1 0 29 14.500 14.500 0 0 1 0-29zm0 5a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19z"/><path fill="#17877f" d="M16 2H32L38 9 24 23 10 9z"/><path fill="#5cc7bb" d="M16 2 19 9 24 23 10 9zM24 2 19 9H29z"/><path fill="#0f665f" d="M32 2 29 9 24 23 38 9z"/></symbol><symbol id="i-magic" viewBox="0 0 48 48"><path fill="#fff3cf" d="M8 5H36V40H8z"/><path fill="#f2ab2c" d="M5 3H39Q43 6 39 10H5Q1 7 5 3zM9 38H43Q47 41 43 45H9Q5 42 9 38z"/><path fill="#cf2f49" d="M22 13l2.800 6.700 7.200.6-5.500 4.700 1.700 7-6.200-3.800-6.200 3.800 1.700-7-5.500-4.700 7.200-.6z"/></symbol><symbol id="i-potions" viewBox="0 0 48 48"><path fill="#dff3ee" d="M18 8h12v11q12 5 12 15 0 11-12 11H18Q6 45 6 34q0-10 12-15z"/><path fill="#cf2f49" d="M7 30q8-4 17 0t17 0 q3 15-11 15H18Q4 45 7 30z"/><path fill="#ff8598" d="M7 30q8-4 17 0t17 0v3q-8 4-17 0t-17 0z"/><path fill="#9a5a2b" d="M17 2h14v9H17z"/><circle cx="18" cy="38" r="2.500" fill="#ffc2cc"/><circle cx="29" cy="40" r="3" fill="#ffc2cc"/></symbol><symbol id="i-animals" viewBox="0 0 48 48"><path fill="#8fa2aa" d="M24 3q19 0 19 20 0 10-6 22h-9q6-12 6-21 0-12-10-12T14 24q0 9 6 21h-9Q5 33 5 23 5 3 24 3z"/><path fill="#c3d0d4" d="M24 3Q5 3 5 23q0 10 6 22h4Q9 33 9 23 9 7 24 7z"/><g fill="#3d2710"><circle cx="12" cy="14" r="1.800"/><circle cx="36" cy="14" r="1.800"/><circle cx="10" cy="24" r="1.800"/><circle cx="38" cy="24" r="1.800"/><circle cx="13" cy="35" r="1.800"/><circle cx="35" cy="35" r="1.800"/></g></symbol><symbol id="i-services" viewBox="0 0 48 48"><path fill="#9a5a2b" d="M22 2h4v7h-4z"/><path fill="#f2ab2c" d="M24 7q14 0 14 17 0 8 5 13H5q5-5 5-13Q10 7 24 7z"/><path fill="#d98a12" d="M24 7q14 0 14 17 0 8 5 13H24z"/><path fill="#3d2710" d="M4 36H44V41H4z"/><circle cx="24" cy="43" r="4" fill="#cf2f49"/><path fill="#fff3cf" d="M15 24q0-9 6-12v4q-3 3-3 8z"/></symbol><symbol id="i-wages" viewBox="0 0 48 48"><path fill="#9a5a2b" d="M20 18h7v28h-7z"/><path fill="#7a4318" d="M24 18h3v28h-3z"/><path fill="#c3d0d4" d="M8 5H34L42 12V20H8z"/><path fill="#93a6ad" d="M8 14H42V20H8z"/><path fill="#3d2710" d="M4 3h7v19H4z"/></symbol><symbol id="i-rewards" viewBox="0 0 48 48"><path fill="#9a5a2b" d="M4 22Q4 8 14 8H34Q44 8 44 22z"/><path fill="#7a4318" d="M4 25H44V44H4z"/><path fill="#f2ab2c" d="M7 24q2-8 8-5 3-6 9-2 6-4 9 2 6-3 8 5z"/><path fill="#f2ab2c" d="M4 23H44V28H4zM19 23H29V35H19z"/><path fill="#3d2710" d="M22.500 27h3v5h-3z"/><path fill="#b06a30" d="M10 8h4v14h-4zM34 8h4v14h-4z"/></symbol><symbol id="i-rules" viewBox="0 0 48 48"><path fill="#9a5a2b" d="M22 6h4v36h-4zM13 41H35V46H13z"/><path fill="#f2ab2c" d="M4 9H44V13H4z"/><circle cx="24" cy="6" r="4" fill="#cf2f49"/><path fill="#3d2710" d="M10 12 17 29H15L10 16 5 29H3zM38 12 45 29H43L38 16 33 29H31z"/><path fill="#17877f" d="M1 28H19Q18 37 10 37T1 28zM29 28H47Q46 37 38 37T29 28z"/></symbol></svg>
 <header class="bar">
   <button id="back" class="ib" type="button" aria-label="К оглавлению" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <a class="brand" href="#">Прейскурант<small lang="en">D&amp;D 5.5 Price Guide</small></a>
@@ -3884,16 +3887,17 @@ function pips(lv){if(!lv)return '<span class="pips" aria-hidden="true"><i class=
 
 /* views */
 var COINS=[['мм','Медь','Copper','cu','основа'],['см','Серебро','Silver','ag','10 мм'],['эм','Электрум','Electrum','el','5 см'],['зм','Золото','Gold','au','10 см'],['пм','Платина','Platinum','pt','10 зм']];
+function secIcon(s){return document.getElementById('i-'+s.id)?'<svg viewBox="0 0 48 48"><use href="#i-'+s.id+'"/></svg>':s.ic}
 function home(){
   document.title='Прейскурант авантюриста — цены D&D 5.5';
   var c=COINS.map(function(k){return '<div class="coin"><span class="disc '+k[3]+'">'+k[0]+'</span><span class="coin-n">'+k[1]+'</span><span class="coin-r">'+k[4]+'</span></div>'}).join('');
-  var ix=SECTIONS.map(function(s){return '<a class="ix" href="#'+s.id+'"><span class="ix-i" aria-hidden="true">'+s.ic+'</span><span class="ix-t">'+s.t+' <small lang="en">'+s.e+'</small></span><span class="ix-d">'+s.d+'</span></a>'}).join('');
-  app.innerHTML='<section class="hero"><h1>Сколько это стоит?</h1><p>Цены D&amp;D 5.5 (правила 2024) от кружки эля до воскрешения. У каждой цены есть пометка: официальная книга, расчёт от неё или исторический аналог.</p>'+
+  var ix=SECTIONS.map(function(s){return '<a class="ix" href="#'+s.id+'"><span class="ix-i" aria-hidden="true">'+secIcon(s)+'</span><span class="ix-t">'+s.t+' <small lang="en">'+s.e+'</small></span><span class="ix-d">'+s.d+'</span></a>'}).join('');
+  app.innerHTML='<section class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a></div><h1>Сколько это стоит?</h1><p>Цены D&amp;D 5.5 от кружки эля до воскрешения.</p>'+
+  '<button class="sbig" type="button" data-search>Найти цену: эль, латы, воскрешение…</button></section>'+
   '<div class="coins" aria-label="Монеты">'+c+'</div>'+
   '<p class="gauge">1 зм — это 5 дней работы чернорабочего, полдня работы мастера, 25 кружек эля или 2 ночи в скромной гостинице.</p>'+
-  '<button class="sbig" type="button" data-search>Найти цену: эль, латы, воскрешение…</button></section>'+
   '<nav class="index" aria-label="Разделы">'+ix+'</nav>'+
-  '<p class="foot">Неофициальный фанатский справочник. Dungeons &amp; Dragons — товарный знак Wizards of the Coast.</p>';
+  '<p class="foot">У каждой цены есть пометка: официальная книга (правила 2024), расчёт от неё или исторический аналог. Неофициальный фанатский справочник. Dungeons &amp; Dragons — товарный знак Wizards of the Coast.</p>';
 }
 function section(sec,tabId){
   var tab=null;for(var i=0;i<sec.tabs.length;i++)if(sec.tabs[i].id===tabId)tab=sec.tabs[i];
@@ -3907,7 +3911,7 @@ function section(sec,tabId){
   if(sec.id==='tavern')gl.sort(function(x,y){return (y.g.t==='Ночлег')-(x.g.t==='Ночлег')||x.gi-y.gi});
   if(sec.id==='drinks'&&tab.id==='wine')gl.sort(function(x,y){return (x.gi<4)-(y.gi<4)||x.gi-y.gi});
   body+=gl.map(function(o){return group(sec,tab,o.g,o.gi)}).join('');
-  app.innerHTML='<div class="sh"><h1><span aria-hidden="true">'+sec.ic+'</span> '+sec.t+'<small lang="en">'+sec.e+'</small></h1>'+(sec.intro?'<p class="intro">'+sec.intro+'</p>':'')+'</div>'+
+  app.innerHTML='<div class="sh"><h1><span aria-hidden="true">'+secIcon(sec)+'</span><b class="t" style="font-weight:inherit">'+sec.t+'</b><small lang="en">'+sec.e+'</small></h1>'+(sec.intro?'<p class="intro">'+sec.intro+'</p>':'')+'</div>'+
     '<div class="tabs'+(sec.tiered?' tiered':'')+'" role="tablist">'+tabs+'</div><div class="tabbody">'+body+'</div>';
   if(tab.custom&&CUSTOM[tab.custom]&&CUSTOM[tab.custom].init)CUSTOM[tab.custom].init(tab);
   var on=app.querySelector('.tb.on');
@@ -4265,5 +4269,6 @@ strip();render();renderBill();
 })();
 
 </script>
+<script src="ui.js"></script>
 </body>
 </html>

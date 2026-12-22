@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-ui="combat">
 <head>
 <meta charset="utf-8">
 <script src="cloud.js"></script>
@@ -213,8 +213,10 @@ button,input,textarea{font:inherit;color:inherit}
 .foot{margin-top:26px}
 
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-pc" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8.500 3v6.500q0 7-8.500 10.500-8.500-3.500-8.500-10.500V5z"/><path fill="#fff" fill-opacity=".85" d="M11 6h2v4h4v2h-4v6h-2v-6H7v-2h4z"/></symbol><symbol id="i-any" viewBox="0 0 24 24"><path fill="currentColor" d="M12 11q5 0 6.500 5 1 4-2.500 4-2 0-4-1-2 1-4 1-3.500 0-2.500-4Q7 11 12 11z"/><ellipse fill="currentColor" cx="5" cy="10" rx="2" ry="2.700"/><ellipse fill="currentColor" cx="9.300" cy="6" rx="2" ry="2.900"/><ellipse fill="currentColor" cx="14.700" cy="6" rx="2" ry="2.900"/><ellipse fill="currentColor" cx="19" cy="10" rx="2" ry="2.700"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path fill="currentColor" d="M2 4h20v5H2zM4 10.500h16V20H4zm5 2v2h6v-2z" fill-rule="evenodd"/></symbol></svg>
 <div id="app"></div>
 <script>
 // ===== Базовые данные правил (D&D 2024) =====
@@ -4592,7 +4594,7 @@ function quick(c){
  if(c.kind==='pc'){const p=c.pc;return [p.spd+' фт',p.atk.slice(0,2).map(x=>`${esc(x[0])} ${sg(x[1])} (${esc(x[2])})`).join('; '),p.dc?'Сл закл. '+p.dc:'',p.res?'сопр.: '+p.res:'','ПВ '+p.pp].filter(Boolean).join('; ');}
  return '';
 }
-function icon(c){if(c.kind==='m') return monImage(mon(c),'mon-avatar',false);if(c.kind==='pc'&&c.pc.img) return `<img class="mon-avatar pcav" src="${c.pc.img}" alt="">`;return `<span class="mon-avatar emo" aria-hidden="true">${c.kind==='pc'?'🛡️':'❔'}</span>`;}
+function icon(c){if(c.kind==='m') return monImage(mon(c),'mon-avatar',false);if(c.kind==='pc'&&c.pc.img) return `<img class="mon-avatar pcav" src="${c.pc.img}" alt="">`;return `<span class="mon-avatar emo" aria-hidden="true">${c.kind==='pc'?'<svg class="ei"><use href="#i-pc"/></svg>':'<svg class="ei"><use href="#i-any"/></svg>'}</span>`;}
 function subOf(c){if(c.kind==='m'){const m=mon(c);return `${m.t}, ПО ${m.cr}`;}if(c.kind==='pc') return c.pc.cls||'персонаж';return 'своё существо';}
 function row(c,i){
  const pct=c.max?Math.round(100*c.hp/c.max):0,cur=i===0,down=c.hp<=0;
@@ -4640,8 +4642,8 @@ function sheet(){
    if(list.length>150) s+=`<p class="hint">Показаны первые 150 из ${list.length}. Уточните поиск.</p>`;
    s+=`</div><p class="src">${MON.length} существа · правила SRD 5.2.1. Нажмите несколько раз, чтобы добавить несколько.</p>`;
   } else if(V.tab==='p'){
-   const r=rosterList(),ra=r.filter(e=>!e.arc),rz=r.filter(e=>e.arc),pcB=e=>`<button type="button" class="mo" data-a="addr" data-v="${e.id}">${e.st&&e.st.portrait?`<img class="av" src="${e.st.portrait}" alt="">`:'<span class="ic">🛡️</span>'}<span class="mb"><b>${esc(e.name)}</b><small>${esc(e.sum)}</small></span><span class="pl">+</span></button>`;
-   s+=r.length?ra.map(pcB).join('')+(rz.length?`<button type="button" class="mo arch${V.arc?' on':''}" data-a="arcv" aria-expanded="${V.arc?'true':'false'}"><span class="ic">🗃️</span><span class="mb"><b>Архив</b><small>Персонажи из архива конструктора: ${rz.length}</small></span><span class="pl">${V.arc?'▾':'▸'}</span></button>`+(V.arc?rz.map(pcB).join(''):''):''):'<p class="hint">Персонажей конструктора на этом устройстве не видно. Если трекер открыт с того же сайта, что и конструктор, они появятся здесь сами. Иначе загрузите PDF или код персонажа.</p>';
+   const r=rosterList(),ra=r.filter(e=>!e.arc),rz=r.filter(e=>e.arc),pcB=e=>`<button type="button" class="mo" data-a="addr" data-v="${e.id}">${e.st&&e.st.portrait?`<img class="av" src="${e.st.portrait}" alt="">`:'<span class="ic"><svg class="ei"><use href="#i-pc"/></svg></span>'}<span class="mb"><b>${esc(e.name)}</b><small>${esc(e.sum)}</small></span><span class="pl">+</span></button>`;
+   s+=r.length?ra.map(pcB).join('')+(rz.length?`<button type="button" class="mo arch${V.arc?' on':''}" data-a="arcv" aria-expanded="${V.arc?'true':'false'}"><span class="ic"><svg class="ei"><use href="#i-box"/></svg></span><span class="mb"><b>Архив</b><small>Персонажи из архива конструктора: ${rz.length}</small></span><span class="pl">${V.arc?'▾':'▸'}</span></button>`+(V.arc?rz.map(pcB).join(''):''):''):'<p class="hint">Персонажей конструктора на этом устройстве не видно. Если трекер открыт с того же сайта, что и конструктор, они появятся здесь сами. Иначе загрузите PDF или код персонажа.</p>';
    s+=`<div class="acts"><label class="btn">Загрузить PDF или файл<input id="pcf" type="file" accept=".pdf,application/pdf,.json,application/json" hidden></label><button type="button" class="btn ghost" data-a="code">${V.code?'Скрыть':'По коду'}</button></div>${V.code?`<label class="fl">Код персонажа из конструктора<textarea id="pcode" rows="4"></textarea></label><button type="button" class="btn" data-a="pastec">Добавить по коду</button>`:''}`;
   } else {
    s+=`<label class="fl">Название<input id="cn" placeholder="Например, Страж ворот"></label><div class="g3"><label class="fl">Хиты<input id="chp" type="number" inputmode="numeric" value="10"></label><label class="fl">КД<input id="cac" type="number" inputmode="numeric" value="12"></label><label class="fl">Бонус Лов<input id="cdx" type="number" inputmode="numeric" value="0"></label></div><button type="button" class="btn pri" data-a="addc">Добавить</button>`;
@@ -4670,7 +4672,7 @@ function sheet(){
   <label class="fl">Заметка для себя<textarea data-pf="note" rows="2" placeholder="Где, когда, тактика">${esc(p.note||'')}</textarea></label>
   <h3 class="sh3">Участники${prepXP(p)?` <span class="hint">— ${prepXP(p)} опыта</span>`:''}</h3>`+
   (p.items.length?p.items.map(i=>{const m=i.kind==='m'?MON[MI[i.me]]:null;
-   return `<div class="pi">${m?monImage(m,'mon-thumb',false):i.kind==='pc'&&i.pc.img?`<img class="mon-thumb" src="${i.pc.img}" alt="">`:`<span class="mon-thumb emo" aria-hidden="true">${i.kind==='pc'?'🛡️':'❔'}</span>`}<span class="mb"><b>${esc(m?m.n:i.name)}</b><small>${m?`ПО ${m.cr}, КД ${m.ac}, хиты ${m.hp}`:i.kind==='pc'?esc(i.pc.cls||'персонаж'):`КД ${i.ac}, хиты ${i.hp}`}</small></span>${i.kind==='m'?`<span class="stp"><button type="button" data-a="pdec" data-c="${i.id}" aria-label="Меньше">−</button><b>${i.n}</b><button type="button" data-a="pinc" data-c="${i.id}" aria-label="Больше">+</button></span>`:`<button type="button" class="del" data-a="prm" data-c="${i.id}" aria-label="Убрать">×</button>`}</div>`;}).join(''):'<p class="hint">Пока никого.</p>')+
+   return `<div class="pi">${m?monImage(m,'mon-thumb',false):i.kind==='pc'&&i.pc.img?`<img class="mon-thumb" src="${i.pc.img}" alt="">`:`<span class="mon-thumb emo" aria-hidden="true">${i.kind==='pc'?'<svg class="ei"><use href="#i-pc"/></svg>':'<svg class="ei"><use href="#i-any"/></svg>'}</span>`}<span class="mb"><b>${esc(m?m.n:i.name)}</b><small>${m?`ПО ${m.cr}, КД ${m.ac}, хиты ${m.hp}`:i.kind==='pc'?esc(i.pc.cls||'персонаж'):`КД ${i.ac}, хиты ${i.hp}`}</small></span>${i.kind==='m'?`<span class="stp"><button type="button" data-a="pdec" data-c="${i.id}" aria-label="Меньше">−</button><b>${i.n}</b><button type="button" data-a="pinc" data-c="${i.id}" aria-label="Больше">+</button></span>`:`<button type="button" class="del" data-a="prm" data-c="${i.id}" aria-label="Убрать">×</button>`}</div>`;}).join(''):'<p class="hint">Пока никого.</p>')+
   `<div class="acts"><button type="button" class="btn" data-a="padd" data-v="${p.id}">+ Добавить участников</button></div>
   <div class="acts col"><button type="button" class="btn pri" data-a="prun" data-v="${p.id}">Начать новым боем</button><button type="button" class="btn" data-a="pjoin" data-v="${p.id}">Добавить в текущий бой («${esc(T.name)}»)</button><button type="button" class="btn ghost bad" data-a="pdel" data-v="${p.id}">${V.del===p.id?'Точно удалить? Ещё раз':'Удалить заготовку'}</button></div>
   <p class="hint">Персонажи, которые уже есть в текущем бою, при «Добавить в текущий бой» останутся на месте — удобно держать отряд в бою, а монстров подгружать из заготовок.</p>`;
@@ -4682,19 +4684,19 @@ function sheet(){
   <p class="hint">Опыт за монстров в бою: ${xp}. Перетаскивайте строки за ⋮⋮, чтобы поменять порядок.</p>`;}
  return `<div class="ov" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Окно трекера" data-panel="${V.sheet}:${V.id||''}:${V.tab}">${s}</div>`;
 }
-function avSmall(c){if(c.kind==='m'&&mon(c)) return monImage(mon(c),'avs-i',false);if(c.kind==='pc'&&c.pc&&c.pc.img) return `<img class="avs-i" src="${c.pc.img}" alt="">`;return `<span class="avs-i emo" aria-hidden="true">${c.kind==='pc'?'🛡️':'❔'}</span>`;}
+function avSmall(c){if(c.kind==='m'&&mon(c)) return monImage(mon(c),'avs-i',false);if(c.kind==='pc'&&c.pc&&c.pc.img) return `<img class="avs-i" src="${c.pc.img}" alt="">`;return `<span class="avs-i emo" aria-hidden="true">${c.kind==='pc'?'<svg class="ei"><use href="#i-pc"/></svg>':'<svg class="ei"><use href="#i-any"/></svg>'}</span>`;}
 function avRow(list){return list.length?`<span class="avs">${list.slice(0,7).map(avSmall).join('')}${list.length>7?`<i>+${list.length-7}</i>`:''}</span>`:'';}
 function home(){
- const cur=T;let s=`<header class="top"><div class="tb"><span class="hlogo" aria-hidden="true">⚔️</span><b class="ht">Трекер боя</b><button type="button" class="btn sm pri" data-a="pnew">+ Заготовка</button></div></header><main class="main home">`;
+ const cur=T;let s=`<main class="main home"><div class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a><button type="button" class="btn sm" data-a="pnew">+ Заготовка</button></div><h1>Трекер боя</h1><p>Инициатива, хиты и состояния на одном экране.</p></div>`;
  if(cur&&cur.list.length) s+=`<button type="button" class="cont" data-a="bopen" data-v="${cur.id}"><span class="cl">Продолжить</span><b>${esc(cur.name)}</b><span class="cs">Раунд ${cur.rnd}; ходит ${esc(cur.list[0].name)}; участников ${cur.list.length}</span>${avRow(cur.list)}<span class="arr" aria-hidden="true">›</span></button>`;
- s+=`<h2>Бои</h2>`;
+ s+=`<div class="cols"><div><h2>Бои</h2>`;
  const bs=DB.battles.filter(b=>b.list.length||b.id===cur.id);
  s+=bs.map(b=>`<div class="bl${b.id===cur.id?' on':''}"><button type="button" class="blb" data-a="bopen" data-v="${b.id}"><b>${esc(b.name)}</b><small>${b.list.length?`раунд ${b.rnd}, участников ${b.list.length}`:'пока пусто'}; ${ago(b.at)}</small>${avRow(b.list)}</button><button type="button" class="ib" data-a="bren" data-v="${b.id}" aria-label="Переименовать">✎</button><button type="button" class="del${V.del===b.id?' on':''}" data-a="bdel" data-v="${b.id}" aria-label="Удалить бой">${V.del===b.id?'Удалить?':'×'}</button></div>${V.ren===b.id?`<div class="ren"><input data-bn="${b.id}" value="${esc(b.name)}" aria-label="Название боя"><button type="button" class="btn sm pri" data-a="bren" data-v="${b.id}">Готово</button></div>`:''}`).join('');
  s+=`<div class="nb"><input id="nbname" placeholder="Название нового боя" aria-label="Название нового боя"><button type="button" class="btn pri" data-a="bnew">+ Новый бой</button></div>`;
- s+=`<h2>Заготовки</h2>`+(DB.preps.length?DB.preps.map(p=>{const ms=p.items.flatMap(i=>i.kind==='m'&&MON[MI[i.me]]?Array(Math.min(i.n,3)).fill({kind:'m',me:i.me}):i.kind==='pc'?[{kind:'pc',pc:i.pc}]:[{kind:'c'}]);
+ s+=`</div><div><h2>Заготовки</h2>`+(DB.preps.length?DB.preps.map(p=>{const ms=p.items.flatMap(i=>i.kind==='m'&&MON[MI[i.me]]?Array(Math.min(i.n,3)).fill({kind:'m',me:i.me}):i.kind==='pc'?[{kind:'pc',pc:i.pc}]:[{kind:'c'}]);
    return `<div class="bl"><button type="button" class="blb" data-a="pedit" data-v="${p.id}"><b>${esc(p.name)}</b><small>${esc(prepSummary(p))}${prepXP(p)?`; ${prepXP(p)} оп.`:''}</small>${p.note?`<small class="nt">${esc(p.note)}</small>`:''}${avRow(ms)}</button><button type="button" class="btn sm pri" data-a="prun" data-v="${p.id}">Начать</button></div>`;}).join(''):'<p class="hint">Заготовьте столкновение заранее — в игре его можно будет запустить одним нажатием.</p>');
  s+=`<div class="acts"><button type="button" class="btn" data-a="pnew">+ Новая заготовка</button>${cur.list.length?'<button type="button" class="btn ghost" data-a="pfromb">Из текущего боя</button>':''}</div>`;
- s+=`<p class="hint foot">Бои и заготовки хранятся в этом браузере и сохраняются после каждого действия. Можно закрыть сайт и вернуться — всё останется на месте.</p></main>`;
+ s+=`<p class="hint foot">Бои и заготовки хранятся в этом браузере и сохраняются после каждого действия. Можно закрыть сайт и вернуться — всё останется на месте.</p></div></div></main>`;
  return s;
 }
 function render(){
@@ -4736,5 +4738,6 @@ function init(){
 
 init();
 </script>
+<script src="ui.js"></script>
 </body>
 </html>

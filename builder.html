@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-ui="builder">
 <head>
 <meta charset="utf-8">
 <script src="cloud.js"></script>
@@ -250,6 +250,7 @@ details.all li .ot2{display:block;color:var(--mu);font-size:14px;line-height:1.4
 }
 </style>
 <style id="shcss"></style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <div id="app"></div>
@@ -4584,7 +4585,7 @@ function setRoster(r){try{localStorage.setItem(RKEY,JSON.stringify(r));return tr
 function summaryOf(st){const c=CLS[st.cls],sp=SPEC[st.sp];return [c?c.n+' '+st.lvl:'',sp?sp.n.toLowerCase():''].filter(Boolean).join(', ')||'не заполнен'}
 function loadState(s){S=Object.assign(newState(),s);S.info=Object.assign(newState().info,s.info||{});}
 const IC_ARC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg>',IC_UNARC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M9.5 15.5 12 13l2.5 2.5M12 13v5"/></svg>';
-function rosRow(e){const del=UI.del===e.id;return `<div class="ros${e.id===S.rid?' cur':''}${e.arc?' arc':''}"><button type="button" class="rosb" data-a="ropen" data-v="${e.id}">${porImg('av',e.st)||'<span class="av ph" aria-hidden="true"></span>'}<span class="rt"><b>${h(e.name)}</b><span>${h(e.sum)}${e.id===S.rid?', открыт сейчас':''}</span></span></button>${del?'':`<button type="button" class="arcb" data-a="rarc" data-v="${e.id}" aria-label="${e.arc?'Вернуть из архива':'В архив'}" title="${e.arc?'Вернуть из архива':'В архив'}">${e.arc?IC_UNARC:IC_ARC}</button>`}<button type="button" class="del${del?' on':''}" data-a="rdel" data-v="${e.id}">${del?'Удалить?':'×'}</button></div>`}
+function rosRow(e){const del=UI.del===e.id;return `<div class="ros${e.id===S.rid?' cur':''}${e.arc?' arc':''}"><button type="button" class="rosb" data-a="ropen" data-v="${e.id}">${porImg('av',e.st)||`<span class="av ph"${e.st&&e.st.cls?` data-cls="${h(e.st.cls)}"`:''} aria-hidden="true"></span>`}<span class="rt"><b>${h(e.name)}</b><span>${h(e.sum)}${e.id===S.rid?', открыт сейчас':''}</span></span></button>${del?'':`<button type="button" class="arcb" data-a="rarc" data-v="${e.id}" aria-label="${e.arc?'Вернуть из архива':'В архив'}" title="${e.arc?'Вернуть из архива':'В архив'}">${e.arc?IC_UNARC:IC_ARC}</button>`}<button type="button" class="del${del?' on':''}" data-a="rdel" data-v="${e.id}">${del?'Удалить?':'×'}</button></div>`}
 function rRoster(){const r=roster(),act=r.filter(e=>!e.arc),arc=r.filter(e=>e.arc);if(!r.length) return '<p class="hint">Пока пусто: созданные персонажи будут появляться здесь сами.</p>';
  let s=act.length?act.map(rosRow).join(''):'<p class="hint">Все персонажи в архиве.</p>';
  if(arc.length){s+=`<button type="button" class="arch${UI.arc?' on':''}" data-a="rarcv" aria-expanded="${UI.arc?'true':'false'}">${IC_ARC}<b>Архив</b><span class="cnt">${arc.length}</span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -4853,17 +4854,16 @@ function rSheet(C){
 }
 function rHome(){
  const has=hasContent(),rs=roster();
- const d20=`<svg class="emb${UI.d20===20?' crit':UI.d20===1?' fail':''}" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" stroke-width="3.4"/><polygon points="50,24 75,66 25,66" stroke-width="3"/><path d="M50 4V24M90 27 75 66M90 73 75 66M50 96 75 66M50 96 25 66M10 73 25 66M10 27 25 66M10 27 50 24M90 27 50 24" stroke-width="2.2"/></g><text class="d20n" x="50" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" font-family="Georgia,serif">${UI.d20||20}</text></svg>`;
- return `<main class="home"><button type="button" class="d20b" data-a="roll" aria-label="Бросить к20">${d20}</button><span id="d20l" class="sr" aria-live="polite"></span><h1>Конструктор персонажа<span>D&amp;D 2024</span></h1>
-<p class="lead">Герой 1–20 уровня по шагам: класс, происхождение, характеристики, умения, заклинания и снаряжение. В конце — готовый лист для печати и PDF.</p>
+ const d20=`<svg class="emb die${UI.d20===20?' crit':UI.d20===1?' fail':''}" viewBox="0 0 100 100" aria-hidden="true"><polygon class="f1" points="50,4 10,27 50,22"/><polygon class="f5" points="50,4 90,27 50,22"/><polygon class="f5" points="10,27 50,22 21,68"/><polygon class="f3" points="90,27 50,22 79,68"/><polygon class="f2" points="50,22 79,68 21,68"/><polygon class="f3" points="10,27 10,73 21,68"/><polygon class="f4" points="90,27 90,73 79,68"/><polygon class="f3" points="10,73 21,68 50,96"/><polygon class="f4" points="90,73 79,68 50,96"/><polygon class="f3" points="21,68 79,68 50,96"/><text class="d20n" x="50" y="60">${UI.d20||20}</text></svg>`;
+ return `<main class="home"><div class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a></div><button type="button" class="d20b" data-a="roll" aria-label="Бросить к20">${d20}</button><span id="d20l" class="sr" aria-live="polite"></span><h1>Конструктор персонажа</h1>
+<p class="lead">Герой 1–20 уровня по шагам, от класса до листа для печати и PDF.</p></div>
 <button type="button" class="btn pri big" data-a="new">Создать персонажа</button>
 ${has?`<button type="button" class="cont" data-a="cont">${porImg('av',S)}<span class="cb1"><small>Продолжить</small><b>${h(S.info.name)||'Без имени'}</b><span>${h(summaryOf(S))}, шаг «${STEPS[S.step].n}»</span></span><span class="arr" aria-hidden="true">›</span></button>`:''}
-<h2>Материалы</h2><div class="segw">${seg('exp',SET.exp?1:0,[[0,'Основные'],[1,'Экспериментальные']])}</div>${SET.exp?`<p class="hint">Отметьте, из каких книг брать варианты. Старые карточки, у которых есть новая версия, видны только в сохранённых персонажах.</p><div class="srcs">${SRCG.map(([k,n,d])=>opt({a:'srct',v:k,on:!(SET.off||{})[k],multi:1,n,m:[d,srcCount(k)].filter(Boolean).join(' · ')})).join('')}</div>`:'<p class="hint">Только PHB 2024 и проверенные дополнения. «Экспериментальные» добавят варианты из других книг — какие именно, можно выбрать.</p>'}
-<h2>Мои персонажи${rs.filter(e=>!e.arc).length?` <span class="cnt">${rs.filter(e=>!e.arc).length}</span>`:''}</h2><div class="rosw">${rRoster()}</div>
+<div class="cols"><div><h2>Мои персонажи${rs.filter(e=>!e.arc).length?` <span class="cnt">${rs.filter(e=>!e.arc).length}</span>`:''}</h2><div class="rosw">${rRoster()}</div></div><div><h2>Материалы</h2><div class="segw">${seg('exp',SET.exp?1:0,[[0,'Основные'],[1,'Экспериментальные']])}</div>${SET.exp?`<p class="hint">Отметьте, из каких книг брать варианты. Старые карточки, у которых есть новая версия, видны только в сохранённых персонажах.</p><div class="srcs">${SRCG.map(([k,n,d])=>opt({a:'srct',v:k,on:!(SET.off||{})[k],multi:1,n,m:[d,srcCount(k)].filter(Boolean).join(' · ')})).join('')}</div>`:'<p class="hint">Только PHB 2024 и проверенные дополнения. «Экспериментальные» добавят варианты из других книг — какие именно, можно выбрать.</p>'}
 <h2>Загрузить</h2><div class="acts"><label class="btn">Из PDF или файла<input id="imp" type="file" accept=".pdf,application/pdf,.json,application/json" hidden></label><button type="button" class="btn ghost" data-a="hcode">${UI.hcode?'Скрыть':'По коду'}</button></div>
 ${UI.hcode?`<div class="codeb"><label class="fl">Вставьте код персонажа<textarea id="codein" rows="4" placeholder="{&quot;v&quot;:1,…}"></textarea></label><button type="button" class="btn sm" data-a="paste">Загрузить из кода</button></div>`:''}
 ${UI.msg?`<p class="msg" role="status">${UI.msg}</p>`:''}
-<p class="hint foot2">Работает без интернета. Персонажи хранятся в этом браузере. Чтобы перенести героя на другое устройство, скачайте его PDF или код на шаге «Лист».</p><button type="button" class="lnk" data-a="mode" data-v="forge">Мастерская артефактов →</button></main>`;
+<p class="hint foot2">Работает без интернета. Персонажи хранятся в этом браузере. Чтобы перенести героя на другое устройство, скачайте его PDF или код на шаге «Лист».</p><button type="button" class="lnk" data-a="mode" data-v="forge">Мастерская артефактов →</button></div></div></main>`;
 }
 
 // ---- лист персонажа ----
@@ -5248,7 +5248,7 @@ function artPreview(it){
 function rForge(){
  const L=lib();
  if(UI.edit){const it=L.find(x=>x.iid===UI.edit);if(it) return rEditor(it);UI.edit=null;}
- let s=`<main class="home forge"><button type="button" class="hb" data-a="mode" data-v="chars">‹ Персонажи</button><button type="button" class="d20b gemb" data-a="glint" aria-label="Мастерская артефактов">${GEM}</button><h1>Мастерская<span>артефактов</span></h1><p class="lead">Магические предметы: оружие, доспехи и всё остальное — с бонусами, эффектами и заклинаниями. Готовый артефакт можно выдать персонажу или отправить игроку файлом.</p>
+ let s=`<main class="home forge"><div class="scene"><div class="rowb"><button type="button" class="hb" data-a="mode" data-v="chars">‹ Персонажи</button></div><button type="button" class="d20b gemb" data-a="glint" aria-label="Мастерская артефактов">${GEM}</button><h1>Мастерская<span>артефактов</span></h1><p class="lead">Магические предметы: оружие, доспехи и всё остальное — с бонусами, эффектами и заклинаниями. Готовый артефакт можно выдать персонажу или отправить игроку файлом.</p></div>
 <button type="button" class="btn pri big" data-a="fnew">Создать артефакт</button>
 <h2>Ваши артефакты${L.length?` <span class="cnt">${L.length}</span>`:''}</h2>`;
  s+=L.length?`<div class="rosw">${L.map(it=>`<div class="ros"><button type="button" class="rosb" data-a="fedit" data-v="${it.iid}">${it.img?`<img class="ath" src="${it.img}" alt="">`:'<span class="ath ph" aria-hidden="true"></span>'}<span class="rt"><b>${h(it.name)}</b><span>${h(artMeta(it)||FKIND.find(k=>k[0]===it.kind)[1])}</span></span></button><button type="button" class="del${UI.fdel===it.iid?' on':''}" data-a="fdel" data-v="${it.iid}">${UI.fdel===it.iid?'Удалить?':'×'}</button></div>`).join('')}</div>`:'<p class="hint">Пока пусто.</p>';
@@ -5376,5 +5376,6 @@ function forgeInput(t,isChange){
 
 init();
 </script>
+<script src="ui.js"></script>
 </body>
 </html>
