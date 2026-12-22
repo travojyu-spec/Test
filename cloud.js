@@ -558,6 +558,7 @@ button,input{font:inherit;color:inherit}
     if (fabRoot) {
       const fab = fabRoot.querySelector('.fab'), s = phase !== 'ready' ? (phase === 'loading' ? 'loading' : 'out') : user ? status : 'out';
       fab.dataset.s = s;
+      document.documentElement.dataset.cloudState = s;
       fab.setAttribute('aria-label', 'Облачное сохранение: ' + (user ? statusText() : 'вход не выполнен'));
     }
   }
@@ -579,7 +580,7 @@ button,input{font:inherit;color:inherit}
     if (!fabRoot || !ui.open) return;
     ui.open = false; fabRoot.querySelector('.wrap').classList.remove('open');
     setTimeout(() => { if (!ui.open) fabRoot.host.classList.remove('open'); }, 220);
-    fabRoot.querySelector('.fab').focus({ preventScroll: true });
+    (document.querySelector('[data-cloud-open]') || fabRoot.querySelector('.fab')).focus({ preventScroll: true });
   }
 
   function act(c, root) {
@@ -666,6 +667,10 @@ button,input{font:inherit;color:inherit}
     fit();
   }
 
+  // Если у страницы своя кнопка облака в шапке (<html data-cloud="header">, <button data-cloud-open>), круглая не нужна
+  const inHeader = document.documentElement.dataset.cloud === 'header';
+  if (inHeader) document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-cloud-open]')) { e.preventDefault(); open(); } });
+
   function mount() {
     const holder = document.querySelector('[data-cloud-panel]');
     if (holder) {
@@ -679,7 +684,7 @@ button,input{font:inherit;color:inherit}
         `<div class="wrap"><div class="ov" data-c="close"></div><div class="sh" role="dialog" aria-modal="true" aria-label="Облачное сохранение"><div class="grab"></div><div class="pn"></div></div></div><div class="toast" role="status"></div>`;
       document.body.appendChild(host);
       fabRoot = root; roots.push({ root, inline: false }); bind(root, host);
-      place(host);
+      if (inHeader) root.querySelector('.fab').hidden = true; else place(host);
     }
     render();
     let t = null; try { t = sessionStorage.getItem(TOAST); sessionStorage.removeItem(TOAST); } catch (e) {}

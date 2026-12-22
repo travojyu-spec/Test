@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-ui="builder">
+<html lang="ru" data-ui="builder" data-cloud="header">
 <head>
 <meta charset="utf-8">
 <script src="cloud.js"></script>
@@ -4846,7 +4846,7 @@ function rInfo(C){
 function rSheet(C){
  const P=pending(C),miss=STEPS.map((s,i)=>P[i]&&i<10?s.n:'').filter(Boolean);
  const code=UI.code?`<div class="codeb"><label class="fl">Код этого персонажа (без портрета — он слишком большой для кода)<textarea id="codeout" rows="4" readonly>${h(JSON.stringify(Object.assign({},S,{step:0,portrait:''})))}</textarea></label><button type="button" class="btn sm" data-a="copy">Скопировать код</button></div>`:'';
- return `${miss.length?`<p class="hint bad">Не завершены шаги: ${miss.join(', ')}. Лист соберётся и так, но с пробелами.</p>`:''}${UI.msg?`<p class="msg" role="status">${UI.msg}</p>`:''}
+ return `${miss.length?`<div class="missb"><b>Осталось дополнить</b><div>${STEPS.map((t,k)=>k<10&&miss.includes(t.n)?`<button type="button" class="btn sm" data-a="go" data-v="${k}">${t.n}</button>`:'').join('')}</div><span>Лист соберётся и так, но с пробелами.</span></div>`:''}${UI.msg?`<p class="msg" role="status">${UI.msg}</p>`:''}
 <h2>Печать</h2><div class="acts"><button type="button" class="btn pri" data-a="dlpdf">Скачать PDF</button>${FRAMED?'':'<button type="button" class="btn" data-a="print">Распечатать</button>'}</div>
 <p class="hint">PDF формата A4 открывается в любой программе, оттуда его и печатайте. В файл зашит сам персонаж: загрузите этот PDF на главной, и он восстановится.</p>
 <h2>Сохранение</h2><p class="hint">Персонаж сохраняется в «Мои персонажи» автоматически, при каждом изменении.</p><div class="acts"><button type="button" class="btn" data-a="new">Новый персонаж</button><button type="button" class="btn ghost" data-a="home">Все персонажи</button><button type="button" class="btn ghost" data-a="code">${UI.code?'Скрыть код':'Код для переноса'}</button></div>${code}
@@ -4855,7 +4855,7 @@ function rSheet(C){
 function rHome(){
  const has=hasContent(),rs=roster();
  const d20=`<svg class="emb die${UI.d20===20?' crit':UI.d20===1?' fail':''}" viewBox="0 0 100 100" aria-hidden="true"><polygon class="f1" points="50,4 10,27 50,22"/><polygon class="f5" points="50,4 90,27 50,22"/><polygon class="f5" points="10,27 50,22 21,68"/><polygon class="f3" points="90,27 50,22 79,68"/><polygon class="f2" points="50,22 79,68 21,68"/><polygon class="f3" points="10,27 10,73 21,68"/><polygon class="f4" points="90,27 90,73 79,68"/><polygon class="f3" points="10,73 21,68 50,96"/><polygon class="f4" points="90,73 79,68 50,96"/><polygon class="f3" points="21,68 79,68 50,96"/><text class="d20n" x="50" y="60">${UI.d20||20}</text></svg>`;
- return `<main class="home"><div class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a><button type="button" class="d20b" data-a="roll" aria-label="Бросить к20">${d20}</button></div><span id="d20l" class="sr" aria-live="polite"></span><h1>Конструктор персонажа</h1>
+ return `<main class="home"><div class="scene"><div class="rowb"><a class="bk" href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Все инструменты</a><button type="button" class="d20b" data-a="roll" aria-label="Бросить к20">${d20}</button><button type="button" class="cloudb" data-cloud-open aria-label="Облачное сохранение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10.5a4.5 4.5 0 0 0 .4-8.98A6.25 6.25 0 0 0 5.9 8.6 5.2 5.2 0 0 0 7 19z"/></svg><i></i></button></div><span id="d20l" class="sr" aria-live="polite"></span><h1>Конструктор персонажа</h1>
 <p class="lead">Герой по шагам, от класса до готового листа.</p></div>
 <button type="button" class="btn pri big" data-a="new">Создать персонажа</button>
 ${has?`<button type="button" class="cont" data-a="cont">${porImg('av',S)}<span class="cb1"><small>Продолжить</small><b>${h(S.info.name)||'Без имени'}</b><span>${h(summaryOf(S))}, шаг «${STEPS[S.step].n}»</span></span><span class="arr" aria-hidden="true">›</span></button>`:''}
@@ -4930,6 +4930,24 @@ function sheetHTML(C){const P=sheetParts(C);return `<div class="sh"><section cla
 const A4X=96/25.4,A4W=Math.round(210*A4X),A4H=Math.round(297*A4X),A4M=Math.round(8*A4X),A4CW=A4W-2*A4M,A4CH=A4H-2*A4M;
 const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const b64u8=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);return u};
+// Прокрутить к первому, что ещё не выбрано на этом шаге, и подсветить
+function showNeed(){
+ const C=CUR,m=app.querySelector('.main');if(!m||!C) return;
+ const q=x=>[...m.querySelectorAll(x)],L=[];let g=null;
+ q('.cnt.need').forEach(e=>L.push(e.closest('.chh')||e));
+ if(S.step===0&&!S.cls) L.push(...q('.opt[data-a=cls]').slice(0,1));
+ if(S.step===1){if(C.L>=3&&!C.sub) L.push(...q('.opt[data-a=sub]').slice(0,1));L.push(...q('.rolls input').filter(e=>!e.value).map(e=>e.parentNode));}
+ if(S.step===2&&!S.bg) L.push(...q('.opt[data-a=bg]').slice(0,1));
+ if(S.step===3&&!S.sp) L.push(...q('.opt[data-a=sp]').slice(0,1));
+ if(S.step===4){if(S.am==='std') L.push(...q('.arow.stk').filter(e=>!e.querySelector('.on')));
+  if(S.am==='pb'&&pbLeft()<0) L.push(...q('.arow').slice(0,1));
+  if(C.bg&&S.bgm==='21'){const r=q('[data-a=bg2]')[0],k=q('[data-a=bg1]')[0];if(r&&!C.bg.ab.includes(S.bg2)) L.push(r.closest('.arow'));if(k&&(!C.bg.ab.includes(S.bg1)||S.bg1===S.bg2)) L.push(k.closest('.arow'));}}
+ for(const e of L) if(e&&(!g||e.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)) g=e;
+ if(!g) return;
+ const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,top=app.querySelector('.top').getBoundingClientRect().height;
+ window.scrollTo({top:Math.max(0,g.getBoundingClientRect().top+window.scrollY-top-16),behavior:calm?'auto':'smooth'});
+ g.classList.remove('here');void g.offsetWidth;g.classList.add('here');setTimeout(()=>g.classList.remove('here'),2400);
+}
 function rollD20(b){
  const svg=b.querySelector('svg'),t=b.querySelector('.d20n');if(!svg||!t||b.dataset.busy) return;
  const r=()=>{const u=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(u); else u[0]=Math.floor(Math.random()*4294967296);return 1+u[0]%20;};
@@ -5106,12 +5124,12 @@ function render(nav){
  const P=pending(C),st=STEPS[S.step];
  const sum=[C.cls?C.cls.n+' '+C.L:'',C.sp?C.sp.n.toLowerCase():'',C.bg?C.bg.n.toLowerCase():''].filter(Boolean).join(', ');
  const has=!!(C.base.str||S.am!=='std');
- app.innerHTML=`<header class="top${has?'':' noab'}"><div class="brand">${porImg('av',S)}<b id="bname">${h(S.info.name)||'Новый персонаж'}</b><span>${sum||'Персонаж D&D 2024, уровни 1–20'}</span><button type="button" class="hb" data-a="home">Главная</button></div>
+ app.innerHTML=`<header class="top${has?'':' noab'}"><div class="brand">${porImg('av',S)}<b id="bname">${h(S.info.name)||'Новый персонаж'}</b><span>${sum||'Персонаж D&D 2024, уровни 1–20'}</span><button type="button" class="hb" data-a="home">Главная</button><button type="button" class="cloudb" data-cloud-open aria-label="Облачное сохранение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10.5a4.5 4.5 0 0 0 .4-8.98A6.25 6.25 0 0 0 5.9 8.6 5.2 5.2 0 0 0 7 19z"/></svg><i></i></button></div>
 <nav class="steps" aria-label="Шаги">${STEPS.map((s,i)=>`<button type="button" class="st${i===S.step?' on':''}${P[i]&&i<10?' pend':''}" data-a="go" data-v="${i}">${i+1}. ${s.n}</button>`).join('')}</nav>
 <div class="strip">${AB.map(a=>`<div class="ac" data-ab="${a}"><span>${ABS[a]}</span><b>${C.base[a]?sgn(C.m[a]):'·'}</b><i>${C.base[a]?C.sc_[a]:''}</i></div>`).join('')}</div>
 <div class="stats"><span>КД <b>${C.ac.v}</b></span><span>Хиты <b>${C.hp}</b></span><span>Иниц. <b>${sgn(C.init)}</b></span><span>Скор. <b>${C.spd}</b>${C.moves.some(m=>m.k==='полёт')?' <i class="fly">полёт</i>':''}</span><span>Маст. <b>${sgn(C.pb)}</b></span></div></header>
 <main class="main"><h1>${st.n}</h1>${st.r(C)}</main>
-${UI.toast?`<div class="toast" role="status">${h(UI.toast)}</div>`:''}<footer class="nav"><button type="button" class="btn" data-a="go" data-v="${S.step-1}"${S.step===0?' disabled':''}>Назад</button><span class="pc${P[S.step]&&S.step<10?' need':''}">${S.step===10?'':P[S.step]?'Осталось выбрать: '+P[S.step]:'Шаг готов'}</span><button type="button" class="btn pri" data-a="go" data-v="${S.step+1}"${S.step===STEPS.length-1?' disabled':''}>Далее</button></footer>`;
+${UI.toast?`<div class="toast" role="status">${h(UI.toast)}</div>`:''}<footer class="nav"><button type="button" class="btn" data-a="go" data-v="${S.step-1}"${S.step===0?' disabled':''}>Назад</button>${P[S.step]&&S.step<10?`<button type="button" class="pc need" data-a="need">Осталось выбрать: ${P[S.step]}<small>Показать, что именно</small></button>`:`<span class="pc">${S.step===10?'':'Шаг готов'}</span>`}<button type="button" class="btn pri" data-a="go" data-v="${S.step+1}"${S.step===STEPS.length-1?' disabled':''}>Далее</button></footer>`;
  if(has) for(const a of AB){const v=C.sc_[a];if(PREV[a]!==undefined&&PREV[a]!==v){const el=app.querySelector(`[data-ab="${a}"]`);if(el) el.classList.add('chg');}PREV[a]=v;}
  UI.toast='';
  window.scrollTo(0,nav==='nav'?0:y);
@@ -5170,6 +5188,7 @@ function init(){
   if(forgeClick(a)) return;
   if(a==='print'){doPrint();return;}
   if(a==='roll'){rollD20(b);return;}
+  if(a==='need'){showNeed();return;}
   if(a==='glint'){b.classList.remove('glint');void b.offsetWidth;b.classList.add('glint');return;}
   if(a==='dlpdf'){exportPDF();return;}
   if(a==='copy'){copyCode();return;}
@@ -5248,7 +5267,7 @@ function artPreview(it){
 function rForge(){
  const L=lib();
  if(UI.edit){const it=L.find(x=>x.iid===UI.edit);if(it) return rEditor(it);UI.edit=null;}
- let s=`<main class="home forge"><div class="scene"><div class="rowb"><button type="button" class="hb" data-a="mode" data-v="chars">‹ Персонажи</button></div><button type="button" class="d20b gemb" data-a="glint" aria-label="Мастерская артефактов">${GEM}</button><h1>Мастерская<span>артефактов</span></h1><p class="lead">Магические предметы: оружие, доспехи и всё остальное — с бонусами, эффектами и заклинаниями. Готовый артефакт можно выдать персонажу или отправить игроку файлом.</p></div>
+ let s=`<main class="home forge"><div class="scene"><div class="rowb"><button type="button" class="hb" data-a="mode" data-v="chars">‹ Персонажи</button><button type="button" class="cloudb" data-cloud-open aria-label="Облачное сохранение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10.5a4.5 4.5 0 0 0 .4-8.98A6.25 6.25 0 0 0 5.9 8.6 5.2 5.2 0 0 0 7 19z"/></svg><i></i></button></div><button type="button" class="d20b gemb" data-a="glint" aria-label="Мастерская артефактов">${GEM}</button><h1>Мастерская<span>артефактов</span></h1><p class="lead">Магические предметы: оружие, доспехи и всё остальное — с бонусами, эффектами и заклинаниями. Готовый артефакт можно выдать персонажу или отправить игроку файлом.</p></div>
 <button type="button" class="btn pri big" data-a="fnew">Создать артефакт</button>
 <h2>Ваши артефакты${L.length?` <span class="cnt">${L.length}</span>`:''}</h2>`;
  s+=L.length?`<div class="rosw">${L.map(it=>`<div class="ros"><button type="button" class="rosb" data-a="fedit" data-v="${it.iid}">${it.img?`<img class="ath" src="${it.img}" alt="">`:'<span class="ath ph" aria-hidden="true"></span>'}<span class="rt"><b>${h(it.name)}</b><span>${h(artMeta(it)||FKIND.find(k=>k[0]===it.kind)[1])}</span></span></button><button type="button" class="del${UI.fdel===it.iid?' on':''}" data-a="fdel" data-v="${it.iid}">${UI.fdel===it.iid?'Удалить?':'×'}</button></div>`).join('')}</div>`:'<p class="hint">Пока пусто.</p>';
