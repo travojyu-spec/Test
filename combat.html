@@ -4484,10 +4484,11 @@ const prepById=id=>DB.preps.find(p=>p.id===id);
 function prepAdd(p,e){if(e.kind==='m'){const x=p.items.find(i=>i.kind==='m'&&i.me===e.me);if(x){x.n++;return x;}}const it=Object.assign({id:bid('i'),n:1},e);p.items.push(it);return it;}
 function prepSummary(p){return p.items.map(i=>i.kind==='m'?`${MON[MI[i.me]]?MON[MI[i.me]].n:i.me}${i.n>1?' ×'+i.n:''}`:i.name).join(', ')||'пусто';}
 function prepXP(p){return p.items.reduce((a,i)=>a+(i.kind==='m'&&MON[MI[i.me]]?MON[MI[i.me]].xp*i.n:0),0);}
-function spawn(p){for(const i of p.items){
+function spawn(p){const had=new Set(T.list.filter(c=>c.kind==='pc').map(c=>c.base));let skip=0;for(const i of p.items){
+ if(i.kind==='pc'&&had.has(i.name)){skip++;continue;} // герой уже в этом бою
  if(i.kind==='m'){if(MI[i.me]==null) continue;for(let k=0;k<i.n;k++) addMonster(i.me);}
  else if(i.kind==='pc'){const c={id:uid(),kind:'pc',base:i.name,name:nextName(i.name),init:null,hp:i.pc.hp,max:i.pc.hp,tmp:0,ac:i.pc.ac,conds:[],pc:JSON.parse(JSON.stringify(i.pc))};T.list.push(c);if(!T.anchor) T.anchor=c.id;}
- else {const c={id:uid(),kind:'c',base:i.name,name:nextName(i.name),init:null,hp:i.hp,max:i.hp,tmp:0,ac:i.ac,conds:[],dexm:i.dexm||0};T.list.push(c);if(!T.anchor) T.anchor=c.id;}}}
+ else {const c={id:uid(),kind:'c',base:i.name,name:nextName(i.name),init:null,hp:i.hp,max:i.hp,tmp:0,ac:i.ac,conds:[],dexm:i.dexm||0};T.list.push(c);if(!T.anchor) T.anchor=c.id;}}return skip;}
 function battleToPrep(name){const p={id:bid('p'),name:name||T.name,items:[]};
  for(const c of T.list){if(c.kind==='m') prepAdd(p,{kind:'m',me:c.me}); else if(c.kind==='pc') prepAdd(p,{kind:'pc',name:c.base,pc:c.pc}); else prepAdd(p,{kind:'c',name:c.base,hp:c.max,ac:c.ac,dexm:c.dexm||0});}
  return p;}
@@ -4498,8 +4499,8 @@ function abOf(c){if(c.kind==='m') return mon(c).ab;if(c.kind==='pc') return ABK.
 function saveOf(c,a){if(c.kind==='m'){const m=mon(c);return m.sv[a]!=null?m.sv[a]:mdm(m.ab[ABK.indexOf(a)]);}if(c.kind==='pc') return c.pc.sv[a];return a==='dex'?(c.dexm||0):0;}
 function isProf(c,a){return c.kind==='m'?mon(c).sv[a]!=null:c.kind==='pc'?!!c.pc.svp[a]:false;}
 function initBonus(c){return c.kind==='m'?mon(c).init:c.kind==='pc'?c.pc.init:(c.dexm||0);}
-function nextName(base){const same=T.list.filter(x=>x.base===base).length;if(!same) return base;
- const first=T.list.find(x=>x.base===base&&x.name===base);if(first) first.name=base+' 1';return base+' '+(same+1);}
+function nextName(base){let n=T.list.filter(x=>x.base===base).length;if(!n) return base;
+ const first=T.list.find(x=>x.base===base&&x.name===base);if(first) first.name=base+' 1';n++;while(T.list.some(x=>x.name===base+' '+n)) n++;return base+' '+n;}
 function addMonster(e){const m=MON[MI[e]];const c={id:uid(),kind:'m',me:e,base:m.n,name:nextName(m.n),init:null,hp:m.hp,max:m.hp,tmp:0,ac:m.ac,conds:[]};T.list.push(c);if(!T.anchor) T.anchor=c.id;return c;}
 function pcSnap(S){const C=compute(S);return {sc:Object.assign({},C.sc_),sv:Object.fromEntries(ABK.map(a=>[a,C.saves[a].v])),svp:Object.fromEntries(ABK.map(a=>[a,C.saves[a].p])),init:C.init,ac:C.ac.v,hp:C.hp,spd:C.spd,pp:C.passive,
  cls:(C.cls?C.cls.n+' '+C.L+(C.sub?' ('+C.sub.n+')':''):''),sp:C.sp?C.sp.n:'',img:S.portrait||'',atk:C.attacks.slice(0,4).map(a=>[a.n,a.atk,a.dmg]),dc:C.cast?C.cast.dc:null,satk:C.cast?C.cast.atk:null,
@@ -4540,7 +4541,7 @@ function undo(){const h=hist().pop();if(!h) return;const now=snap(),what=whatCha
 const waiting=()=>T.noinit?[]:T.list.filter(c=>c.init==null);
 const started=()=>!!(T.on||T.rnd>1||(T.list.length&&T.list.every(c=>c.init!=null)));
 const initLess=(a,b)=>(b.init==null?-99:b.init)-(a.init==null?-99:a.init)||abOf(b)[1]-abOf(a)[1];
-function begin(){const read=id=>{const e=document.getElementById('si-'+id);return e&&e.value!==''?+e.value:null;},fresh=!started(),nu=waiting();
+function begin(){if(!T.list.length){V.toast='В бою пока никого. Сначала добавьте участников.';return;}const read=id=>{const e=document.getElementById('si-'+id);return e&&e.value!==''?+e.value:null;},fresh=!started(),nu=waiting();
  for(const c of nu){const v=c.kind==='pc'?read(c.id):null;c.init=v==null||isNaN(v)?d20()+initBonus(c):v;}
  if(fresh){T.on=1;T.rnd=1;sortInit();V.toast=`Бой начался. Первым ходит ${T.list[0].name}`;return;}
  T.on=1;const cur=T.list.find(c=>!nu.includes(c)),rest=T.list.filter(c=>!nu.includes(c));let i=rest.findIndex(c=>c.id===T.anchor);if(i<0) i=0;
@@ -4573,7 +4574,7 @@ function act(a,v,c,el){
   case 'cr': V.cr=v;V.resetScroll=1;break;
   case 'addm': {if(V.target){const pr=prepById(V.target);if(pr){const it=prepAdd(pr,{kind:'m',me:v});V.toast=`${MON[MI[v]].n} ×${it.n} в заготовке.`;}break;}const k=addMonster(v);V.toast=`${k.name} в бою.`;break;}
   case 'arcv': V.arc=!V.arc;break;
-  case 'addr': {const e=rosterList().find(r=>r.id===v);if(e){const k=addPC(Object.assign(newStateLite(),e.st));V.toast=`${k.name} в бою.`;}break;}
+  case 'addr': {const e=rosterList().find(r=>r.id===v);if(e){const k=addPC(Object.assign(newStateLite(),e.st));V.toast=V.target?`${k.name}.`:`${k.name} в бою.`;}break;}
   case 'addc': {const n=document.getElementById('cn').value.trim()||'Существо',hp=Math.max(1,+document.getElementById('chp').value||10),ac=+document.getElementById('cac').value||12,dm=+document.getElementById('cdx').value||0;
    if(V.target){const pr=prepById(V.target);if(pr){prepAdd(pr,{kind:'c',name:n,hp,ac,dexm:dm});V.toast=`${n} в заготовке.`;}break;}
    const k={id:uid(),kind:'c',base:n,name:nextName(n),init:null,hp,max:hp,tmp:0,ac,conds:[],dexm:dm};T.list.push(k);if(!T.anchor) T.anchor=k.id;V.toast=`${k.name} в бою.`;break;}
@@ -4589,7 +4590,7 @@ function act(a,v,c,el){
   case 'cond': if(x){const i=x.conds.indexOf(c);if(i>=0) x.conds.splice(i,1); else x.conds.push(c);}break;
   case 'rinit': if(x){x.init=d20()+initBonus(x);V.toast=`${x.name}: инициатива ${x.init}`;}break;
   case 'dup': if(x){if(x.kind==='m'){const k=addMonster(x.me);V.toast=`${k.name} в бою.`;} else {const k=JSON.parse(JSON.stringify(x));k.id=uid();k.name=nextName(x.base);T.list.push(k);V.toast=`${k.name} в бою.`;}}break;
-  case 'rm': if(!x) break;if(V.del!==v){V.del=v;break;}T.list=T.list.filter(y=>y.id!==v);if(T.anchor===v) T.anchor=T.list[0]?T.list[0].id:null;V.sheet=null;V.del=null;V.toast='Убрано из боя.';break;
+  case 'rm': if(!x) break;if(V.del!==v){V.del=v;break;}{const ri=T.list.indexOf(x),nx=T.list[(ri+1)%T.list.length];T.list=T.list.filter(y=>y.id!==v);if(T.anchor===v) T.anchor=T.list.length?nx.id:null; else if(ri===0&&started()&&T.list[0].id===T.anchor) T.rnd++;}V.sheet=null;V.del=null;V.toast='Убрано из боя.';break;
   case 'start': V.sheet='start';break;
   case 'begin': begin();V.sheet=null;V.hpEd=null;window.scrollTo(0,0);break;
   case 'noinit': T.on=1;T.noinit=1;V.sheet=null;V.toast='Ходят в том порядке, что в списке.';break;
@@ -4617,7 +4618,7 @@ function act(a,v,c,el){
   case 'pdel': {if(V.del!==v){V.del=v;break;}DB.preps=DB.preps.filter(x=>x.id!==v);V.del=null;if(V.sheet==='prep'){V.sheet='battles';V.btab='p';}V.toast='Заготовка удалена.';break;}
   case 'prun': case 'pjoin': {const p=prepById(v);if(!p||!p.items.length){V.toast='Заготовка пустая.';break;}
    if(a==='prun'){const b=newBattle(p.name);DB.battles.unshift(b);useBattle(b);}
-   spawn(p);V.sheet=null;V.target=null;V.view='battle';V.toast=a==='prun'?`${p.name}: все на месте. Нажмите «Начать бой».`:`${p.name}: добавлено в текущий бой.`;break;}
+   const sk=spawn(p);V.sheet=null;V.target=null;V.view='battle';V.toast=a==='prun'?`${p.name}: все на месте. Нажмите «Начать бой».`:`${p.name}: добавлено в текущий бой.${sk?` Герои, которые уже в бою, не задвоены: ${sk}.`:''}`;break;}
   case 'rnd0': T.rnd=1;V.sheet=null;break;
   case 'code': V.code=V.code?0:1;break;
   case 'pastec': {const t=document.getElementById('pcode');importChar(t?t.value:'',false);return;}
@@ -4680,7 +4681,7 @@ function sheet(){
    const list=MON.map((m,i)=>[m,i]).filter(([m])=>crOk(m)&&(!q||searchKey(m.n).includes(q)||searchKey(m.e).includes(q))).sort((a,b)=>a[0].crv-b[0].crv||a[0].n.localeCompare(b[0].n,'ru'));
    s+=list.slice(0,150).map(([m])=>{const k=T.list.filter(x=>x.me===m.e).length;return `<button type="button" class="mo" data-a="addm" data-v="${esc(m.e)}">${monImage(m)}<span class="mb"><b>${esc(m.n)}</b><small>ПО ${m.cr}, КД ${m.ac}, хиты ${m.hp}, ${m.t}${k?`, в бою: ${k}`:''}</small></span><span class="pl">+</span></button>`;}).join('')||'<p class="hint">Ничего не нашлось.</p>';
    if(list.length>150) s+=`<p class="hint">Показаны первые 150 из ${list.length}. Уточните поиск.</p>`;
-   s+=`</div><p class="src">${MON.length} существа · правила SRD 5.2.1. Нажмите несколько раз, чтобы добавить несколько.</p>`;
+   s+=`</div><p class="src">Существ в базе: ${MON.length} · правила SRD 5.2.1. Нажмите несколько раз, чтобы добавить несколько.</p>`;
   } else if(V.tab==='p'){
    const r=rosterList(),ra=r.filter(e=>!e.arc),rz=r.filter(e=>e.arc),pcB=e=>`<button type="button" class="mo" data-a="addr" data-v="${e.id}">${e.st&&e.st.portrait?`<img class="av" src="${e.st.portrait}" alt="">`:'<span class="ic"><svg class="ei"><use href="#i-pc"/></svg></span>'}<span class="mb"><b>${esc(e.name)}</b><small>${esc(e.sum)}</small></span><span class="pl">+</span></button>`;
    s+=r.length?ra.map(pcB).join('')+(rz.length?`<button type="button" class="mo arch${V.arc?' on':''}" data-a="arcv" aria-expanded="${V.arc?'true':'false'}"><span class="ic"><svg class="ei"><use href="#i-box"/></svg></span><span class="mb"><b>Архив</b><small>Персонажи из архива конструктора: ${rz.length}</small></span><span class="pl">${V.arc?'▾':'▸'}</span></button>`+(V.arc?rz.map(pcB).join(''):''):''):'<p class="hint">Персонажей конструктора на этом устройстве не видно. Если трекер открыт с того же сайта, что и конструктор, они появятся здесь сами. Иначе загрузите PDF или код персонажа.</p>';
